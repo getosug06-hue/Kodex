@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>KODEX — Админка</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="top">
+  <div class="logo">⚙️ ADMIN PANEL</div>
+</div>
+
+<div class="container">
+
+  <div class="card">
+    <h2>Коды доступа</h2>
+    <button onclick="createCode()">CREATE CODE</button>
+    <p id="code"></p>
+  </div>
+
+  <div class="card">
+    <h2>Загрузить материал</h2>
+    <input id="subject" placeholder="Предмет (напр. Anatomy)"><br>
+    <input id="title" placeholder="Название материала"><br>
+    <input id="date" placeholder="Дата (напр. 02.09)"><br>
+    <input type="file" id="file"><br>
+
+    <button onclick="upload()">UPLOAD</button>
+  </div>
+
+  <div class="card">
+    <a href="/index.html">← Назад ко входу</a> &nbsp;|&nbsp;
+    <a href="/app.html">Перейти к платформе →</a>
+  </div>
+
+</div>
+
+<script>
+async function createCode() {
+  const res = await fetch("/api/code", { method:"POST" });
+  const data = await res.json();
+  document.getElementById("code").innerText = "Новый код: " + data.code;
+}
+
+async function upload() {
+  const fileInput = document.getElementById("file");
+  if (!fileInput.files[0]) {
+    alert("Выбери файл!");
+    return;
+  }
+
+  const fd = new FormData();
+  fd.append("subject", document.getElementById("subject").value);
+  fd.append("title", document.getElementById("title").value);
+  fd.append("date", document.getElementById("date").value);
+  fd.append("file", fileInput.files[0]);
+
+  const res = await fetch("/api/upload", {
+    method:"POST",
+    body: fd
+  });
+
+  const data = await res.json();
+
+  if (data.ok) {
+    alert("UPLOADED");
+  } else {
+    alert("Ошибка: " + (data.error || "неизвестная"));
+  }
+}
+</script>
+
+</body>
+</html>

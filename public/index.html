@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>KODEX — Вход</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="top">
+  <div class="logo">🦅 KODEX</div>
+  <div class="subtitle">Secure Academic Access</div>
+</div>
+
+<div class="container">
+
+  <div class="card">
+    <h3>Вход по коду</h3>
+    <input id="code" placeholder="ENTER ACCESS CODE">
+    <button onclick="login()">ENTER</button>
+  </div>
+
+</div>
+
+<script>
+async function login() {
+  const code = document.getElementById("code").value;
+
+  const res = await fetch("/api/login", {
+    method: "POST",
+    headers: {"Content-Type":"application/json"},
+    body: JSON.stringify({ code })
+  });
+
+  const data = await res.json();
+
+  if (data.ok) {
+    localStorage.setItem("auth","1");
+    location.href = "/app.html";
+  } else {
+    alert("INVALID CODE");
+  }
+}
+
+document.getElementById("code").addEventListener("keydown", (e) => {
+  if (e.key === "Enter") login();
+});
+</script>
+
+</body>
+</html>

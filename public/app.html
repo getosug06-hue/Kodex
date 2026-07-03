@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>KODEX — Платформа</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="top">
+  <div class="logo">KODEX SYSTEM</div>
+</div>
+
+<div class="container" id="app"></div>
+
+<script>
+if (localStorage.getItem("auth") !== "1") {
+  location.href = "/index.html";
+}
+
+async function load() {
+  const res = await fetch("/api/data");
+  const data = await res.json();
+
+  const app = document.getElementById("app");
+
+  if (Object.keys(data).length === 0) {
+    app.innerHTML = `<div class="card">Пока нет материалов. Добавь их через <a href="/admin.html">админ-панель</a>.</div>`;
+    return;
+  }
+
+  for (let subject in data) {
+
+    let html = `<div class="card">
+      <h2>📘 ${subject}</h2>
+    `;
+
+    data[subject].forEach(item => {
+      html += `
+        <div class="card">
+          <b>${item.title}</b><br>
+          <small>${item.date}</small><br>
+          <a href="${item.file}" target="_blank">OPEN</a>
+        </div>
+      `;
+    });
+
+    html += `</div>`;
+    app.innerHTML += html;
+  }
+}
+
+load();
+</script>
+
+</body>
+</html>
